@@ -1,0 +1,461 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My PPO Offers | Academia Connect</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #263247;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            font-size: 22px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #334b83;
+            padding: 10px 17px;
+            border-radius: 7px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .heading p {
+            color: #64748b;
+        }
+
+        .message {
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .ppo-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            border-left: 5px solid #2563eb;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .company {
+            color: #2563eb;
+            font-weight: bold;
+            margin-top: 7px;
+        }
+
+        .status {
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+            height: fit-content;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            margin: 20px 0;
+        }
+
+        .detail {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .detail small {
+            display: block;
+            color: #64748b;
+            margin-bottom: 7px;
+        }
+
+        .detail strong {
+            color: #172554;
+        }
+
+        .remarks {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            padding: 11px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .accept {
+            background: #16a34a;
+            color: white;
+        }
+
+        .decline {
+            background: #dc2626;
+            color: white;
+        }
+
+        /* Performance report */
+
+        .performance-section {
+            margin-top: 25px;
+            padding-top: 22px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .performance-section h3 {
+            color: #172554;
+            margin-bottom: 7px;
+            font-size: 20px;
+        }
+
+        .performance-description {
+            color: #64748b;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .performance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 15px;
+        }
+
+        .performance-item {
+            background: #f1f5f9;
+            padding: 17px;
+            border-radius: 9px;
+        }
+
+        .performance-item small {
+            display: block;
+            color: #64748b;
+            margin-bottom: 9px;
+        }
+
+        .performance-item strong {
+            font-size: 21px;
+            color: #1e40af;
+        }
+
+        .performance-remarks {
+            margin-top: 18px;
+            padding: 15px;
+            background: #eff6ff;
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+
+        .performance-remarks strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #1e40af;
+        }
+
+        .no-performance {
+            background: #f8fafc;
+            color: #64748b;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .empty {
+            background: white;
+            padding: 45px 20px;
+            text-align: center;
+            border-radius: 12px;
+            color: #64748b;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            .heading h1 {
+                font-size: 23px;
+            }
+
+            .ppo-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Academia Connect</h2>
+    <a th:href="@{/student/dashboard}">Dashboard</a>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>My Pre-Placement Offers</h1>
+        <p>View and manage your internship-to-full-time opportunities.</p>
+    </div>
+
+    <div th:if="${success}" class="message success"
+         th:text="${success}"></div>
+
+    <div th:if="${error}" class="message error"
+         th:text="${error}"></div>
+
+    <div th:if="${#lists.isEmpty(ppoRecords)}" class="empty">
+        <h2>No PPO Offers Yet</h2>
+        <p>You will see your pre-placement offers here when a recruiter creates one.</p>
+    </div>
+
+    <div th:each="ppo : ${ppoRecords}" class="ppo-card">
+
+        <div class="card-top">
+
+            <div>
+                <h2 th:text="${ppo.jobRole}">Software Developer</h2>
+
+                <p class="company"
+                   th:text="${ppo.application.internship.companyName}">
+                    Company
+                </p>
+            </div>
+
+           <span class="status"
+      th:text="${ppo.conversionStatus == 'JOINED' ? 'JOINED' :
+      (ppo.studentDecision == 'ACCEPTED' ? 'ACCEPTED' : ppo.status)}">
+    OFFERED
+</span>
+
+        </div>
+
+        <!-- PPO DETAILS -->
+
+        <div class="details">
+
+            <div class="detail">
+                <small>Employment Type</small>
+                <strong th:text="${ppo.employmentType ?: 'Not specified'}"></strong>
+            </div>
+
+            <div class="detail">
+                <small>Annual Package</small>
+                <strong th:text="${ppo.annualPackage != null ? '₹' + ppo.annualPackage + ' LPA' : 'Not specified'}"></strong>
+            </div>
+
+            <div class="detail">
+                <small>Offer Date</small>
+                <strong th:text="${ppo.offerDate ?: 'Not specified'}"></strong>
+            </div>
+
+            <div class="detail">
+                <small>Joining Date</small>
+                <strong th:text="${ppo.joiningDate ?: 'Not specified'}"></strong>
+            </div>
+
+            <div class="detail">
+                <small>Your Decision</small>
+                <strong th:text="${ppo.studentDecision}"></strong>
+            </div>
+
+            <div class="detail">
+                <small>Conversion Status</small>
+                <strong th:text="${ppo.conversionStatus}"></strong>
+            </div>
+
+        </div>
+
+        <!-- RECRUITER REMARKS -->
+
+        <div class="remarks"
+             th:if="${ppo.recruiterRemarks != null and !#strings.isEmpty(ppo.recruiterRemarks)}">
+
+            <strong>Recruiter Remarks</strong>
+            <p th:text="${ppo.recruiterRemarks}"></p>
+
+        </div>
+
+        <!-- INTERNSHIP PERFORMANCE REPORT -->
+
+        <div class="performance-section">
+
+            <h3>Internship Performance Report</h3>
+
+            <p class="performance-description">
+                Review your attendance, task completion and overall internship performance.
+            </p>
+
+            <div th:with="performance=${performanceByApplicationId[ppo.application.id]}">
+
+                <div th:if="${performance != null}">
+
+                    <div class="performance-grid">
+
+                        <div class="performance-item">
+                            <small>Attendance</small>
+                            <strong th:text="${performance.attendancePercentage + '%'}">
+                                90%
+                            </strong>
+                        </div>
+
+                        <div class="performance-item">
+                            <small>Total Tasks</small>
+                            <strong th:text="${performance.totalTasks}">
+                                10
+                            </strong>
+                        </div>
+
+                        <div class="performance-item">
+                            <small>Completed Tasks</small>
+                            <strong th:text="${performance.completedTasks}">
+                                8
+                            </strong>
+                        </div>
+
+                        <div class="performance-item">
+                            <small>Project Completion</small>
+                            <strong th:text="${performance.projectCompletionPercentage + '%'}">
+                                80%
+                            </strong>
+                        </div>
+
+                        <div class="performance-item">
+                            <small>Overall Performance Score</small>
+                            <strong th:text="${performance.performanceScore + '/100'}">
+                                85/100
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <div class="performance-remarks"
+                         th:if="${performance.performanceRemarks != null and !#strings.isEmpty(performance.performanceRemarks)}">
+
+                        <strong>Performance Remarks</strong>
+
+                        <p th:text="${performance.performanceRemarks}"></p>
+
+                    </div>
+
+                    <div class="performance-remarks"
+                         th:if="${performance.performanceRemarks == null or #strings.isEmpty(performance.performanceRemarks)}">
+
+                        <strong>Performance Remarks</strong>
+                        <p>No additional remarks provided.</p>
+
+                    </div>
+
+                </div>
+
+                <div class="no-performance" th:if="${performance == null}">
+                    Your internship performance report has not been submitted by the recruiter yet.
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ACCEPT / DECLINE PPO -->
+
+        <div class="actions"
+             th:if="${ppo.status == 'OFFERED' and ppo.studentDecision == 'NOT_RESPONDED'}">
+
+            <form th:action="@{/ppo/respond/{id}(id=${ppo.id})}"
+                  method="post">
+
+                <input type="hidden" name="decision" value="ACCEPTED">
+
+                <button type="submit" class="accept">
+                    Accept Offer
+                </button>
+
+            </form>
+
+            <form th:action="@{/ppo/respond/{id}(id=${ppo.id})}"
+                  method="post">
+
+                <input type="hidden" name="decision" value="DECLINED">
+
+                <button type="submit" class="decline">
+                    Decline Offer
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

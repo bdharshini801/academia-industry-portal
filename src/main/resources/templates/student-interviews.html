@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Interviews | Academia Connect</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #263248;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #243b75;
+            margin-bottom: 7px;
+        }
+
+        .subtitle {
+            color: #718096;
+        }
+
+        .back {
+            background: #243b75;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        .message {
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .interview-card {
+            background: white;
+            padding: 23px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        h2 {
+            color: #243b75;
+            font-size: 20px;
+        }
+
+        .badge {
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 17px;
+        }
+
+        .detail {
+            background: #f8fafc;
+            padding: 13px;
+            border-radius: 8px;
+        }
+
+        .detail strong {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .detail span {
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .instructions {
+            margin-top: 17px;
+            line-height: 1.6;
+            color: #475569;
+        }
+
+        .meeting-link {
+            display: inline-block;
+            margin-top: 17px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 7px;
+        }
+
+        .empty {
+            background: white;
+            text-align: center;
+            padding: 45px 20px;
+            border-radius: 12px;
+            color: #64748b;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <div>
+            <h1>My Interviews</h1>
+            <p class="subtitle">View your upcoming and completed interviews.</p>
+        </div>
+
+        <a th:href="@{/student/dashboard}" class="back">
+            Back to Dashboard
+        </a>
+    </header>
+
+    <div th:if="${successMessage}" class="message success"
+         th:text="${successMessage}"></div>
+
+    <div th:if="${errorMessage}" class="message error"
+         th:text="${errorMessage}"></div>
+
+    <div th:if="${#lists.isEmpty(interviews)}" class="empty">
+        <h2>No Interviews Scheduled</h2>
+        <p>You don't have any interview schedules yet.</p>
+    </div>
+
+    <div th:each="interview : ${interviews}" class="interview-card">
+
+        <div class="card-header">
+            <h2>
+                <span th:text="${interview.application.internship.title}">
+                    Internship
+                </span>
+                - Round
+                <span th:text="${interview.roundNumber}">1</span>
+            </h2>
+
+            <span class="badge" th:text="${interview.status}">
+                SCHEDULED
+            </span>
+        </div>
+
+        <div class="details">
+
+            <div class="detail">
+                <strong>Company</strong>
+                <span th:text="${interview.application.internship.companyName}"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Interview Date & Time</strong>
+                <span th:text="${#temporals.format(interview.interviewDateTime, 'dd-MM-yyyy hh:mm a')}"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Interview Mode</strong>
+                <span th:text="${interview.interviewMode}"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Interview Result</strong>
+                <span th:text="${interview.result}"></span>
+            </div>
+
+            <div class="detail"
+                 th:if="${interview.location != null and !#strings.isEmpty(interview.location)}">
+                <strong>Location</strong>
+                <span th:text="${interview.location}"></span>
+            </div>
+
+        </div>
+
+        <p class="instructions"
+           th:if="${interview.instructions != null and !#strings.isEmpty(interview.instructions)}">
+            <strong>Instructions:</strong>
+            <span th:text="${interview.instructions}"></span>
+        </p>
+
+        <a th:if="${interview.interviewMode == 'ONLINE'
+                    and interview.status == 'SCHEDULED'
+                    and interview.meetingLink != null
+                    and !#strings.isEmpty(interview.meetingLink)}"
+           th:href="${interview.meetingLink}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="meeting-link">
+            Join Interview
+        </a>
+
+    </div>
+
+</div>
+</body>
+</html>

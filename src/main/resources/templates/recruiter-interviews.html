@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Management | Academia Connect</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #263248;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #243b75;
+            margin-bottom: 7px;
+        }
+
+        .subtitle {
+            color: #718096;
+        }
+
+        .back {
+            background: #243b75;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        .message {
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .interview-card {
+            background: white;
+            padding: 23px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        h2 {
+            color: #243b75;
+            font-size: 20px;
+        }
+
+        .badge {
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 15px;
+        }
+
+        .detail {
+            background: #f8fafc;
+            padding: 13px;
+            border-radius: 8px;
+        }
+
+        .detail strong {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .detail span {
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .instructions {
+            margin-top: 16px;
+            line-height: 1.6;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .action-box {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 9px;
+        }
+
+        .action-box h3 {
+            color: #334155;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            padding: 11px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+        }
+
+        .reschedule {
+            background: #2563eb;
+        }
+
+        .cancel {
+            background: #dc2626;
+        }
+
+        .result {
+            background: #059669;
+        }
+
+        .empty {
+            background: white;
+            text-align: center;
+            padding: 45px 20px;
+            border-radius: 12px;
+            color: #64748b;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div>
+            <h1>Interview Management</h1>
+            <p class="subtitle">Manage student interview schedules and results.</p>
+        </div>
+
+        <a th:href="@{/recruiter/dashboard}" class="back">
+            Back to Dashboard
+        </a>
+    </header>
+
+    <div th:if="${successMessage}" class="message success"
+         th:text="${successMessage}"></div>
+
+    <div th:if="${errorMessage}" class="message error"
+         th:text="${errorMessage}"></div>
+
+    <div th:if="${#lists.isEmpty(interviews)}" class="empty">
+        <h2>No Interviews Found</h2>
+        <p>Interviews you schedule will appear here.</p>
+    </div>
+
+    <div th:each="interview : ${interviews}" class="interview-card">
+
+        <div class="card-header">
+            <h2>
+                <span th:text="${interview.application.student.name}"></span>
+                - Round
+                <span th:text="${interview.roundNumber}"></span>
+            </h2>
+
+            <span class="badge" th:text="${interview.status}"></span>
+        </div>
+
+        <div class="details">
+
+            <div class="detail">
+                <strong>Student Email</strong>
+                <span th:text="${interview.application.student.email}"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Company</strong>
+                <span th:text="${interview.application.internship.companyName}"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Internship</strong>
+                <span th:text="${interview.application.internship.title}"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Date & Time</strong>
+                <span th:text="${#temporals.format(interview.interviewDateTime, 'dd-MM-yyyy hh:mm a')}"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Mode</strong>
+                <span th:text="${interview.interviewMode}"></span>
+            </div>
+
+            <div class="detail">
+                <strong>Result</strong>
+                <span th:text="${interview.result}"></span>
+            </div>
+
+            <div class="detail"
+                 th:if="${interview.location != null and !#strings.isEmpty(interview.location)}">
+                <strong>Location</strong>
+                <span th:text="${interview.location}"></span>
+            </div>
+
+            <div class="detail"
+                 th:if="${interview.meetingLink != null and !#strings.isEmpty(interview.meetingLink)}">
+                <strong>Meeting Link</strong>
+                <span th:text="${interview.meetingLink}"></span>
+            </div>
+
+        </div>
+
+        <p class="instructions"
+           th:if="${interview.instructions != null and !#strings.isEmpty(interview.instructions)}">
+            <strong>Instructions:</strong>
+            <span th:text="${interview.instructions}"></span>
+        </p>
+
+        <div class="actions" th:if="${interview.status == 'SCHEDULED'}">
+
+            <div class="action-box">
+                <h3>Reschedule Interview</h3>
+
+                <form th:action="@{/interviews/reschedule/{id}(id=${interview.id})}"
+                      method="post">
+
+                    <input type="datetime-local"
+                           name="newDateTime"
+                           required>
+
+                    <button type="submit" class="reschedule">
+                        Reschedule
+                    </button>
+                </form>
+            </div>
+
+            <div class="action-box">
+                <h3>Update Interview Result</h3>
+
+                <form th:action="@{/interviews/result/{id}(id=${interview.id})}"
+                      method="post">
+
+                    <select name="result" required>
+                        <option value="">Select Result</option>
+                        <option value="SELECTED">Selected</option>
+                        <option value="REJECTED">Rejected</option>
+                    </select>
+
+                    <button type="submit" class="result">
+                        Submit Result
+                    </button>
+                </form>
+            </div>
+
+            <div class="action-box">
+                <h3>Cancel Interview</h3>
+
+                <form th:action="@{/interviews/cancel/{id}(id=${interview.id})}"
+                      method="post"
+                      onsubmit="return confirm('Are you sure you want to cancel this interview?');">
+
+                    <button type="submit" class="cancel">
+                        Cancel Interview
+                    </button>
+                </form>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

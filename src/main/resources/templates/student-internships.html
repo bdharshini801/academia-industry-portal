@@ -1,0 +1,344 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Explore Internships | Academia Connect</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fc;
+            color: #172554;
+        }
+
+        header {
+            background: #142b55;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            font-size: 23px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #2563eb;
+            padding: 11px 18px;
+            border-radius: 7px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .page-title {
+            margin-bottom: 28px;
+        }
+
+        .page-title h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .page-title p {
+            color: #64748b;
+            font-size: 17px;
+        }
+
+        .message {
+            padding: 14px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .internship-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .internship-card h2 {
+            color: #1d4ed8;
+            margin-bottom: 14px;
+            font-size: 23px;
+        }
+
+        .internship-card p {
+            margin-bottom: 12px;
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        /* Skill matching section */
+        .match-section {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 18px;
+            border-radius: 9px;
+            margin: 18px 0;
+        }
+
+        .match-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 10px;
+        }
+
+        .match-heading strong {
+            color: #1e3a8a;
+            font-size: 16px;
+        }
+
+        .match-percentage {
+            color: #1d4ed8;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #dbeafe;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #2563eb;
+            border-radius: 20px;
+            transition: width 0.4s ease;
+        }
+
+        .match-skills {
+            color: #166534 !important;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Skills to Learn */
+        .missing-skills {
+            color: #b45309 !important;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .apply-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 23px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+            margin-top: 8px;
+        }
+
+        .apply-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .applied-status {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 11px 18px;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .empty {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                margin: 20px auto;
+            }
+
+            .internship-card {
+                padding: 18px;
+            }
+
+            header {
+                padding: 18px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Academia Connect</h2>
+    <a href="/student/dashboard">Dashboard</a>
+</header>
+
+<main class="container">
+
+    <section class="page-title">
+        <h1>Explore Internships</h1>
+        <p>Discover opportunities and apply for internships that match your skills.</p>
+    </section>
+
+    <!-- Success message -->
+    <div th:if="${success}"
+         class="message success"
+         th:text="${success}">
+    </div>
+
+    <!-- Error message -->
+    <div th:if="${error}"
+         class="message error"
+         th:text="${error}">
+    </div>
+
+    <!-- No internships message -->
+    <div th:if="${#lists.isEmpty(internships)}" class="empty">
+        <h2>No Internships Available</h2>
+        <p>Recruiters have not posted any internships yet.</p>
+        <p>Please check again later.</p>
+    </div>
+
+    <!-- Internship cards -->
+    <div th:each="internship : ${internships}"
+         class="internship-card">
+
+        <h2 th:text="${internship.title}">
+            Internship Title
+        </h2>
+
+        <p>
+            <strong>Company:</strong>
+            <span th:text="${internship.companyName}"></span>
+        </p>
+
+        <p>
+            <strong>Description:</strong>
+            <span th:text="${internship.description}"></span>
+        </p>
+
+        <p>
+            <strong>Required Skills:</strong>
+            <span th:text="${internship.requiredSkills}"></span>
+        </p>
+
+        <p>
+            <strong>Location:</strong>
+            <span th:text="${internship.location}"></span>
+        </p>
+
+        <p>
+            <strong>Application Deadline:</strong>
+            <span th:text="${internship.applicationDeadline}"></span>
+        </p>
+
+        <!-- Skill Match Section -->
+        <div class="match-section">
+
+            <div class="match-heading">
+                <strong>Skill Match</strong>
+
+                <span class="match-percentage"
+                      th:text="${matchPercentages.get(internship.id) + '%'}">
+                    0%
+                </span>
+            </div>
+
+            <!-- Match Progress Bar -->
+            <div class="progress-bar">
+                <div class="progress-fill"
+                     th:style="'width: ' + ${matchPercentages.get(internship.id)} + '%'">
+                </div>
+            </div>
+
+            <!-- Matching Skills -->
+            <p class="match-skills">
+                <strong>Matching Skills:</strong>
+
+                <span th:text="${matchedSkillsText.get(internship.id)}">
+                    Java, SQL
+                </span>
+            </p>
+
+            <!-- Skills to Learn -->
+            <p class="missing-skills">
+                <strong>Skills to Learn:</strong>
+
+                <span th:text="${missingSkillsText.get(internship.id)}">
+                    Spring Boot
+                </span>
+            </p>
+
+        </div>
+
+        <!-- Apply button appears only if not applied -->
+        <form th:unless="${applicationStatuses.containsKey(internship.id)}"
+              method="post"
+              action="/student/internships/apply">
+
+            <input type="hidden"
+                   name="internshipId"
+                   th:value="${internship.id}">
+
+            <button type="submit" class="apply-btn">
+                Apply Now
+            </button>
+
+        </form>
+
+        <!-- Application status appears if already applied -->
+        <div th:if="${applicationStatuses.containsKey(internship.id)}"
+             class="applied-status">
+
+            Application Status:
+            <span th:text="${applicationStatuses.get(internship.id)}">
+                PENDING
+            </span>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

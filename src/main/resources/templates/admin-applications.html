@@ -1,0 +1,418 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Application Management | Academia Connect</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fb;
+            color: #1e293b;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            font-size: 22px;
+        }
+
+        .logout {
+            color: white;
+            text-decoration: none;
+            background: #dc2626;
+            padding: 10px 18px;
+            border-radius: 7px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1250px;
+            margin: 35px auto;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            margin-bottom: 10px;
+            color: #172554;
+        }
+
+        .page-heading p {
+            color: #64748b;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 23px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+            border-left: 5px solid #2563eb;
+        }
+
+        .stat-card h3 {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card p {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .pending {
+            border-left-color: #f59e0b;
+        }
+
+        .accepted {
+            border-left-color: #16a34a;
+        }
+
+        .rejected {
+            border-left-color: #dc2626;
+        }
+
+        .applications-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .applications-section h2 {
+            margin-bottom: 20px;
+            color: #172554;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .filters input,
+        .filters select {
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .filters input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #172554;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-accepted {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            header h2 {
+                font-size: 17px;
+            }
+
+            .container {
+                width: 94%;
+            }
+
+            .applications-section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Academia Connect | Admin</h2>
+    <a href="/logout" class="logout">Logout</a>
+</header>
+
+<div class="container">
+
+    <a href="/admin/dashboard" class="back">
+        ← Back to Admin Dashboard
+    </a>
+
+    <div class="page-heading">
+        <h1>Application Management</h1>
+        <p>Monitor all student internship applications and their progress.</p>
+    </div>
+
+    <!-- Application Statistics -->
+    <div class="stats">
+
+        <div class="stat-card">
+            <h3>Total Applications</h3>
+            <p th:text="${totalApplications}">0</p>
+        </div>
+
+        <div class="stat-card pending">
+            <h3>Pending Applications</h3>
+            <p th:text="${pendingApplications}">0</p>
+        </div>
+
+        <div class="stat-card accepted">
+            <h3>Accepted Applications</h3>
+            <p th:text="${acceptedApplications}">0</p>
+        </div>
+
+        <div class="stat-card rejected">
+            <h3>Rejected Applications</h3>
+            <p th:text="${rejectedApplications}">0</p>
+        </div>
+
+    </div>
+
+    <!-- Applications Table -->
+    <div class="applications-section">
+
+        <h2>All Student Applications</h2>
+
+        <div class="filters">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search student, internship or recruiter..."
+                onkeyup="filterApplications()">
+
+            <select id="statusFilter" onchange="filterApplications()">
+                <option value="ALL">All Statuses</option>
+                <option value="PENDING">Pending</option>
+                <option value="ACCEPTED">Accepted</option>
+                <option value="REJECTED">Rejected</option>
+            </select>
+
+        </div>
+
+        <div class="table-container">
+
+            <table id="applicationsTable">
+
+                <thead>
+                    <tr>
+                        <th>Application ID</th>
+                        <th>Student Name</th>
+                        <th>Student Email</th>
+                        <th>Internship</th>
+                        <th>Recruiter</th>
+                        <th>Applied At</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="application : ${applications}">
+
+                        <td th:text="${application.id}">1</td>
+
+                        <td th:text="${application.student.name}">
+                            Student
+                        </td>
+
+                        <td th:text="${application.student.email}">
+                            student@email.com
+                        </td>
+
+                        <td th:text="${application.internship.title}">
+                            Internship
+                        </td>
+
+                        <td th:text="${application.internship.recruiter.name}">
+                            Recruiter
+                        </td>
+
+                        <td th:text="${application.appliedAt != null ? #temporals.format(application.appliedAt, 'dd-MM-yyyy HH:mm') : 'N/A'}">
+                            Date
+                        </td>
+
+                        <td>
+                            <span
+                                class="status"
+                                th:classappend="${application.status == 'PENDING' ? ' status-pending' : (application.status == 'ACCEPTED' ? ' status-accepted' : ' status-rejected')}"
+                                th:text="${application.status}">
+                                PENDING
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(applications)}">
+                        <td colspan="7" class="empty">
+                            No applications found yet.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+            <p id="noResults" class="empty" style="display:none;">
+                No matching applications found.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="footer">
+    © 2026 Academia Connect | Admin Panel
+</div>
+
+<script>
+
+    function filterApplications() {
+
+        const searchValue =
+            document.getElementById("searchInput").value.toLowerCase();
+
+        const statusValue =
+            document.getElementById("statusFilter").value;
+
+        const table =
+            document.getElementById("applicationsTable");
+
+        const rows =
+            table.querySelectorAll("tbody tr[th\\:each], tbody tr");
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+
+            if (row.querySelector(".empty")) {
+                return;
+            }
+
+            const rowText = row.innerText.toLowerCase();
+
+            const statusElement = row.querySelector(".status");
+
+            const rowStatus = statusElement
+                ? statusElement.innerText.trim().toUpperCase()
+                : "";
+
+            const matchesSearch = rowText.includes(searchValue);
+
+            const matchesStatus =
+                statusValue === "ALL" || rowStatus === statusValue;
+
+            if (matchesSearch && matchesStatus) {
+                row.style.display = "";
+                visibleCount++;
+            } else {
+                row.style.display = "none";
+            }
+
+        });
+
+        document.getElementById("noResults").style.display =
+            visibleCount === 0 && rows.length > 0 ? "block" : "none";
+    }
+
+</script>
+
+</body>
+</html>

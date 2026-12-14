@@ -1,0 +1,839 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Applications | Academia Connect</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fc;
+            color: #1e293b;
+        }
+
+        .navbar {
+            background: #172554;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .navbar h2 {
+            font-size: 22px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .navbar a:hover {
+            color: #93c5fd;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h1 {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .heading p {
+            color: #64748b;
+        }
+
+        .message {
+            padding: 13px;
+            margin-bottom: 20px;
+            border-radius: 7px;
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            padding: 13px;
+            margin-bottom: 20px;
+            border-radius: 7px;
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .application-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            border: 1px solid #e2e8f0;
+        }
+
+        .application-card h2 {
+            color: #1d4ed8;
+            margin-bottom: 15px;
+        }
+
+        .application-card p {
+            margin: 11px 0;
+            color: #475569;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 20px;
+            background: #fef3c7;
+            color: #92400e;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .accepted {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .actions form {
+            display: inline;
+        }
+
+        button {
+            border: none;
+            padding: 11px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .accept-btn {
+            background: #16a34a;
+        }
+
+        .reject-btn {
+            background: #dc2626;
+        }
+
+        .ppo-section {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .ppo-section h3 {
+            color: #172554;
+            margin-bottom: 15px;
+        }
+
+        .form-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .form-box h4 {
+            margin-bottom: 15px;
+            color: #1d4ed8;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: #2563eb;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .mentor-btn {
+            background: #7c3aed;
+        }
+
+        .ppo-btn {
+            background: #2563eb;
+        }
+
+        .performance-btn {
+            background: #0891b2;
+        }
+
+        .interview-btn {
+            background: #0f766e;
+        }
+
+        .dashboard-link {
+            display: inline-block;
+            margin-top: 15px;
+            margin-right: 8px;
+            padding: 11px 18px;
+            background: #172554;
+            color: white;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        .empty {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        @media(max-width: 700px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .navbar a {
+                margin: 0 7px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <h2>Academia Connect</h2>
+
+    <div>
+        <a th:href="@{/recruiter/dashboard}">Dashboard</a>
+        <a th:href="@{/recruiter/internships}">My Internships</a>
+        <a th:href="@{/recruiter/applications}">Applications</a>
+        <a th:href="@{/interviews/recruiter}">Interviews</a>
+        <a th:href="@{/ppo/recruiter}">PPO Management</a>
+    </div>
+
+</nav>
+
+<div class="container">
+
+    <div class="heading">
+
+        <h1>Student Applications</h1>
+
+        <p>
+            Review applications received for your internship opportunities.
+        </p>
+
+        <a th:href="@{/ppo/recruiter}" class="dashboard-link">
+            View PPO Dashboard
+        </a>
+
+        <a th:href="@{/interviews/recruiter}" class="dashboard-link">
+            Interview Dashboard
+        </a>
+
+    </div>
+
+    <!-- SUCCESS MESSAGES -->
+
+    <div class="message"
+         th:if="${success}"
+         th:text="${success}">
+    </div>
+
+    <div class="message"
+         th:if="${successMessage}"
+         th:text="${successMessage}">
+    </div>
+
+    <!-- ERROR MESSAGES -->
+
+    <div class="error"
+         th:if="${error}"
+         th:text="${error}">
+    </div>
+
+    <div class="error"
+         th:if="${errorMessage}"
+         th:text="${errorMessage}">
+    </div>
+
+    <!-- APPLICATION LIST -->
+
+    <div th:if="${applications != null and !applications.isEmpty()}">
+
+        <div class="application-card"
+             th:each="app : ${applications}">
+
+            <h2 th:text="${app.internship.title}">
+                Internship Title
+            </h2>
+
+            <p>
+                <strong>Company:</strong>
+                <span th:text="${app.internship.companyName}">
+                    Company Name
+                </span>
+            </p>
+
+            <p>
+                <strong>Student Name:</strong>
+                <span th:text="${app.student.name}">
+                    Student Name
+                </span>
+            </p>
+
+            <p>
+                <strong>Student Email:</strong>
+                <span th:text="${app.student.email}">
+                    Student Email
+                </span>
+            </p>
+
+            <p>
+                <strong>Applied On:</strong>
+                <span th:text="${app.appliedAt != null ? #temporals.format(app.appliedAt, 'dd-MM-yyyy HH:mm') : 'Not available'}">
+                    Applied Date
+                </span>
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+
+                <span class="status"
+                      th:classappend="${app.status == 'ACCEPTED'} ? ' accepted' : (${app.status == 'REJECTED'} ? ' rejected' : '')"
+                      th:text="${app.status}">
+                    PENDING
+                </span>
+            </p>
+
+            <!-- ACCEPT / REJECT FUNCTIONALITY -->
+
+            <div class="actions"
+                 th:if="${app.status == 'PENDING'}">
+
+                <form method="post"
+                      th:action="@{/recruiter/applications/update}">
+
+                    <input type="hidden"
+                           name="applicationId"
+                           th:value="${app.id}">
+
+                    <input type="hidden"
+                           name="status"
+                           value="ACCEPTED">
+
+                    <button type="submit" class="accept-btn">
+                        Accept
+                    </button>
+
+                </form>
+
+                <form method="post"
+                      th:action="@{/recruiter/applications/update}">
+
+                    <input type="hidden"
+                           name="applicationId"
+                           th:value="${app.id}">
+
+                    <input type="hidden"
+                           name="status"
+                           value="REJECTED">
+
+                    <button type="submit" class="reject-btn">
+                        Reject
+                    </button>
+
+                </form>
+
+            </div>
+
+            <!-- INTERVIEW, PPO AND PERFORMANCE FEATURES -->
+
+            <div class="ppo-section"
+                 th:if="${app.status == 'ACCEPTED'}">
+
+                <h3>Interview Scheduling</h3>
+
+                <!-- SCHEDULE INTERVIEW -->
+
+                <div class="form-box">
+
+                    <h4>Schedule Student Interview</h4>
+
+                    <form method="post"
+                          th:action="@{/interviews/schedule}">
+
+                        <input type="hidden"
+                               name="applicationId"
+                               th:value="${app.id}">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+
+                                <label>Interview Round</label>
+
+                                <input type="number"
+                                       name="roundNumber"
+                                       min="1"
+                                       value="1"
+                                       required>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label>Interview Date & Time</label>
+
+                                <input type="datetime-local"
+                                       name="interviewDateTime"
+                                       required>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label>Interview Mode</label>
+
+                                <select name="interviewMode" required>
+
+                                    <option value="">
+                                        Select Interview Mode
+                                    </option>
+
+                                    <option value="ONLINE">
+                                        Online
+                                    </option>
+
+                                    <option value="OFFLINE">
+                                        Offline
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label>Meeting Link (For Online)</label>
+
+                                <input type="url"
+                                       name="meetingLink"
+                                       placeholder="https://meet.google.com/...">
+
+                            </div>
+
+                            <div class="form-group full">
+
+                                <label>Interview Location (For Offline)</label>
+
+                                <input type="text"
+                                       name="location"
+                                       placeholder="Enter interview venue">
+
+                            </div>
+
+                            <div class="form-group full">
+
+                                <label>Interview Instructions</label>
+
+                                <textarea name="instructions"
+                                          maxlength="2000"
+                                          placeholder="Enter interview instructions for the student"></textarea>
+
+                            </div>
+
+                        </div>
+
+                        <div class="actions">
+
+                            <button type="submit" class="interview-btn">
+                                Schedule Interview
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <h3 style="margin-top:25px;">
+                    Internship Performance & PPO
+                </h3>
+
+                <!-- MENTOR EVALUATION -->
+
+                <div class="form-box">
+
+                    <h4>Mentor Evaluation</h4>
+
+                    <form method="post"
+                          th:action="@{/ppo/mentor-evaluation/{id}(id=${app.id})}">
+
+                        <div class="form-grid">
+
+                            <div class="form-group full">
+
+                                <label>Mentor Name</label>
+
+                                <input type="text"
+                                       name="mentorName"
+                                       placeholder="Enter mentor name"
+                                       required>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label>Technical Skills (1-5)</label>
+
+                                <input type="number"
+                                       name="technical"
+                                       min="1"
+                                       max="5"
+                                       required>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label>Communication (1-5)</label>
+
+                                <input type="number"
+                                       name="communication"
+                                       min="1"
+                                       max="5"
+                                       required>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label>Teamwork (1-5)</label>
+
+                                <input type="number"
+                                       name="teamwork"
+                                       min="1"
+                                       max="5"
+                                       required>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label>Problem Solving (1-5)</label>
+
+                                <input type="number"
+                                       name="problemSolving"
+                                       min="1"
+                                       max="5"
+                                       required>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label>Punctuality (1-5)</label>
+
+                                <input type="number"
+                                       name="punctuality"
+                                       min="1"
+                                       max="5"
+                                       required>
+
+                            </div>
+
+                            <div class="form-group full">
+
+                                <label>Mentor Feedback</label>
+
+                                <textarea name="feedback"
+                                          maxlength="2000"
+                                          placeholder="Enter mentor feedback"></textarea>
+
+                            </div>
+
+                        </div>
+
+                        <div class="actions">
+
+                            <button type="submit" class="mentor-btn">
+                                Save Mentor Evaluation
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <!-- CREATE PPO OFFER -->
+
+                <div class="form-box">
+
+                    <h4>Create Pre-Placement Offer (PPO)</h4>
+
+                    <form method="post"
+                          th:action="@{/ppo/create/{id}(id=${app.id})}">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+
+                                <label>Job Role</label>
+
+                                <input type="text"
+                                       name="jobRole"
+                                       placeholder="Software Developer"
+                                       required>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label>Employment Type</label>
+
+                                <select name="employmentType">
+
+                                    <option value="">
+                                        Select employment type
+                                    </option>
+
+                                    <option value="FULL_TIME">
+                                        Full Time
+                                    </option>
+
+                                    <option value="CONTRACT">
+                                        Contract
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label>Annual Package (LPA)</label>
+
+                                <input type="number"
+                                       name="annualPackage"
+                                       min="0"
+                                       step="0.01"
+                                       placeholder="6.00">
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label>Offer Date</label>
+
+                                <input type="date"
+                                       name="offerDate">
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label>Joining Date</label>
+
+                                <input type="date"
+                                       name="joiningDate">
+
+                            </div>
+
+                            <div class="form-group full">
+
+                                <label>Recruiter Remarks</label>
+
+                                <textarea name="recruiterRemarks"
+                                          maxlength="2000"
+                                          placeholder="Enter offer details or remarks"></textarea>
+
+                            </div>
+
+                        </div>
+
+                        <div class="actions">
+
+                            <button type="submit" class="ppo-btn">
+                                Create PPO Offer
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <!-- INTERNSHIP PERFORMANCE TRACKING -->
+
+                <div class="form-box">
+
+                    <h4>Internship Performance Tracking</h4>
+
+                    <form method="post"
+                          th:action="@{/ppo/performance/{id}(id=${app.id})}">
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+
+                                <label>Attendance Percentage (%)</label>
+
+                                <input type="number"
+                                       name="attendancePercentage"
+                                       min="0"
+                                       max="100"
+                                       step="0.01"
+                                       placeholder="95"
+                                       required>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label>Total Tasks Assigned</label>
+
+                                <input type="number"
+                                       name="totalTasks"
+                                       min="0"
+                                       placeholder="20"
+                                       required>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label>Tasks Completed</label>
+
+                                <input type="number"
+                                       name="completedTasks"
+                                       min="0"
+                                       placeholder="18"
+                                       required>
+
+                            </div>
+
+                            <div class="form-group full">
+
+                                <label>Performance Remarks</label>
+
+                                <textarea name="performanceRemarks"
+                                          maxlength="2000"
+                                          placeholder="Enter internship performance feedback"></textarea>
+
+                            </div>
+
+                        </div>
+
+                        <div class="actions">
+
+                            <button type="submit" class="performance-btn">
+                                Save Performance
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- EMPTY APPLICATION MESSAGE -->
+
+    <div class="empty"
+         th:if="${applications == null or applications.isEmpty()}">
+
+        <h3>No Applications Received Yet</h3>
+
+        <p>
+            Student applications will appear here when they apply
+            for your internships.
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+</html>

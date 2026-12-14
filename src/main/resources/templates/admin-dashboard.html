@@ -1,0 +1,1184 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Academia Connect</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 85px;
+        }
+
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        .layout {
+            width: 100%;
+            max-width: 1500px;
+            margin: 25px auto;
+            padding: 0 22px;
+        }
+
+        main {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .welcome {
+            background: #172554;
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .welcome h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #cbd5e1;
+            line-height: 1.6;
+        }
+
+        /* TOP NAVIGATION */
+
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px;
+            margin-bottom: 28px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.08);
+        }
+
+        .top-nav a {
+            display: inline-block;
+            padding: 10px 13px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .top-nav a:hover {
+            background: #172554;
+            color: white;
+        }
+
+        /* SECTIONS */
+
+        .page-section {
+            display: block;
+            visibility: visible;
+            margin-bottom: 38px;
+            scroll-margin-top: 85px;
+        }
+
+        .section-heading {
+            margin-bottom: 18px;
+        }
+
+        .section-heading h2 {
+            color: #172554;
+            margin-bottom: 7px;
+            font-size: 22px;
+        }
+
+        .muted {
+            color: #64748b;
+            line-height: 1.55;
+        }
+
+        .section-divider {
+            border: 0;
+            border-top: 2px solid #e2e8f0;
+            margin: 35px 0;
+        }
+
+        /* STATISTICS */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card,
+        .panel {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,.05);
+            min-width: 0;
+        }
+
+        .card h3 {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 13px;
+            font-weight: 600;
+        }
+
+        .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .active-number,
+        .accepted-number {
+            color: #16a34a;
+        }
+
+        .inactive-number,
+        .rejected-number {
+            color: #dc2626;
+        }
+
+        .pending-number {
+            color: #d97706;
+        }
+
+        .panel {
+            margin-bottom: 20px;
+        }
+
+        .panel h3 {
+            color: #172554;
+            margin-bottom: 8px;
+        }
+
+        /* APPLICATION CHART */
+
+        .application-bars {
+            max-width: 750px;
+            margin: 22px auto 5px;
+        }
+
+        .bar-item {
+            margin-bottom: 20px;
+        }
+
+        .bar-heading {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .bar-background {
+            height: 16px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar {
+            height: 100%;
+            width: 0;
+            border-radius: 20px;
+            transition: width .6s ease;
+        }
+
+        .pending-bar {
+            background: #f59e0b;
+        }
+
+        .accepted-bar {
+            background: #16a34a;
+        }
+
+        .rejected-bar {
+            background: #dc2626;
+        }
+
+        /* SEARCH */
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 18px 0;
+        }
+
+        .toolbar input,
+        .toolbar select {
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .toolbar input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        /* TABLES */
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+            font-size: 14px;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .active-status,
+        .accepted-status {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .inactive-status,
+        .rejected-status {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .pending-status {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .role {
+            font-weight: bold;
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 6px;
+            padding: 8px 11px;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .activate-btn {
+            background: #16a34a;
+        }
+
+        .deactivate-btn {
+            background: #dc2626;
+        }
+
+        .alert {
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .success-alert {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error-alert {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .admin-label {
+            color: #64748b;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            color: #64748b;
+            padding: 22px;
+        }
+
+        .count {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            max-width: 320px;
+            white-space: normal;
+            line-height: 1.45;
+        }
+
+        /* REPORTS */
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin: 22px 0;
+        }
+
+        .report-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,.05);
+            border: 1px solid #e2e8f0;
+            transition: transform .2s ease;
+        }
+
+        .report-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .report-icon {
+            font-size: 30px;
+            margin-bottom: 14px;
+        }
+
+        .report-card h3 {
+            color: #172554;
+            margin-bottom: 9px;
+            font-size: 17px;
+        }
+
+        .report-card p {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 18px;
+        }
+
+        .download-btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 10px 16px;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .download-btn:hover {
+            background: #1d4ed8;
+        }
+
+        @media(max-width: 560px) {
+            .layout {
+                margin: 12px auto;
+                padding: 0 10px;
+            }
+
+            .welcome {
+                padding: 22px;
+            }
+
+            .welcome h1 {
+                font-size: 23px;
+            }
+
+            .card,
+            .panel {
+                padding: 17px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar input {
+                min-width: 100%;
+            }
+
+            .top-nav a {
+                font-size: 12px;
+                padding: 9px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+<main>
+
+    <!-- WELCOME -->
+    <div class="welcome">
+        <h1>
+            Welcome,
+            <span th:text="${adminName}">Admin</span>!
+        </h1>
+        <p>
+            Manage users, internship opportunities and student applications
+            from this admin panel.
+        </p>
+    </div>
+
+    <!-- ALERTS -->
+    <div th:if="${success}"
+         class="alert success-alert"
+         th:text="${success}"></div>
+
+    <div th:if="${error}"
+         class="alert error-alert"
+         th:text="${error}"></div>
+
+    <!-- TOP NAVIGATION -->
+    <nav class="top-nav">
+        <a href="#dashboardSection">Dashboard</a>
+        <a href="#usersSection">User Management</a>
+        <a href="#studentsSection">Students</a>
+        <a href="#recruitersSection">Recruiters</a>
+        <a href="#internshipsSection">Internships</a>
+        <a href="#applicationsSection">Applications</a>
+        <a href="#reportsSection">Reports</a>
+    </nav>
+
+    <!-- 1. DASHBOARD OVERVIEW -->
+    <section id="dashboardSection" class="page-section">
+
+        <div class="section-heading">
+            <h2>Dashboard Overview</h2>
+            <p class="muted">A quick overview of Academia Connect activity.</p>
+        </div>
+
+        <div class="stats">
+
+            <div class="card">
+                <h3>Total Registered Users</h3>
+                <div class="number" th:text="${totalUsers}">0</div>
+            </div>
+
+            <div class="card">
+                <h3>Total Students</h3>
+                <div class="number" th:text="${totalStudents}">0</div>
+            </div>
+
+            <div class="card">
+                <h3>Total Recruiters</h3>
+                <div class="number" th:text="${totalRecruiters}">0</div>
+            </div>
+
+            <div class="card">
+                <h3>Active Accounts</h3>
+                <div class="number active-number" th:text="${activeUsers}">0</div>
+            </div>
+
+            <div class="card">
+                <h3>Inactive Accounts</h3>
+                <div class="number inactive-number" th:text="${inactiveUsers}">0</div>
+            </div>
+
+        </div>
+
+        <div class="section-heading">
+            <h2>Internship &amp; Application Analytics</h2>
+            <p class="muted">Track internship opportunities and application progress.</p>
+        </div>
+
+        <div class="stats">
+
+            <div class="card">
+                <h3>Total Internships Posted</h3>
+                <div class="number" th:text="${totalInternships}">0</div>
+            </div>
+
+            <div class="card">
+                <h3>Total Applications</h3>
+                <div class="number" th:text="${totalApplications}">0</div>
+            </div>
+
+            <div class="card">
+                <h3>Pending Applications</h3>
+                <div class="number pending-number" th:text="${pendingApplications}">0</div>
+            </div>
+
+            <div class="card">
+                <h3>Accepted Applications</h3>
+                <div class="number accepted-number" th:text="${acceptedApplications}">0</div>
+            </div>
+
+            <div class="card">
+                <h3>Rejected Applications</h3>
+                <div class="number rejected-number" th:text="${rejectedApplications}">0</div>
+            </div>
+
+        </div>
+
+        <div class="panel">
+            <h3>Application Statistics</h3>
+            <p class="muted">
+                Visual representation of pending, accepted and rejected applications.
+            </p>
+
+            <div class="application-bars">
+
+                <div class="bar-item">
+                    <div class="bar-heading">
+                        <span>Pending</span>
+                        <strong th:text="${pendingApplications}">0</strong>
+                    </div>
+                    <div class="bar-background">
+                        <div id="pendingBar"
+                             class="bar pending-bar"
+                             th:attr="data-value=${pendingApplications}"></div>
+                    </div>
+                </div>
+
+                <div class="bar-item">
+                    <div class="bar-heading">
+                        <span>Accepted</span>
+                        <strong th:text="${acceptedApplications}">0</strong>
+                    </div>
+                    <div class="bar-background">
+                        <div id="acceptedBar"
+                             class="bar accepted-bar"
+                             th:attr="data-value=${acceptedApplications}"></div>
+                    </div>
+                </div>
+
+                <div class="bar-item">
+                    <div class="bar-heading">
+                        <span>Rejected</span>
+                        <strong th:text="${rejectedApplications}">0</strong>
+                    </div>
+                    <div class="bar-background">
+                        <div id="rejectedBar"
+                             class="bar rejected-bar"
+                             th:attr="data-value=${rejectedApplications}"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- 2. USER MANAGEMENT -->
+    <section id="usersSection" class="page-section">
+
+        <div class="section-heading">
+            <h2>User Management</h2>
+            <p class="muted">
+                Search, filter, view and activate or deactivate registered accounts.
+            </p>
+        </div>
+
+        <div class="toolbar">
+            <input type="text"
+                   id="userSearch"
+                   placeholder="Search by name or email...">
+
+            <select id="roleFilter">
+                <option value="ALL">All Roles</option>
+                <option value="STUDENT">Students</option>
+                <option value="RECRUITER">Recruiters</option>
+                <option value="ADMIN">Admins</option>
+            </select>
+        </div>
+
+        <div id="resultCount" class="count"></div>
+
+        <div class="panel table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th>Account Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="user : ${allUsers}"
+                    class="user-row"
+                    th:attr="data-name=${user.name},
+                             data-email=${user.email},
+                             data-role=${user.role}">
+
+                    <td th:text="${user.id}"></td>
+                    <td th:text="${user.name}"></td>
+                    <td th:text="${user.email}"></td>
+                    <td th:text="${user.phone}"></td>
+
+                    <td>
+                        <span class="role" th:text="${user.role}"></span>
+                    </td>
+
+                    <td>
+                        <span th:if="${user.active == true}"
+                              class="status active-status">ACTIVE</span>
+
+                        <span th:unless="${user.active == true}"
+                              class="status inactive-status">INACTIVE</span>
+                    </td>
+
+                    <td>
+
+                        <form th:if="${user.role != 'ADMIN' and user.active != true}"
+                              th:action="@{/admin/toggle-user/{id}(id=${user.id})}"
+                              method="post"
+                              onsubmit="return confirm('Activate this account?');">
+
+                            <button class="btn activate-btn" type="submit">
+                                Activate
+                            </button>
+                        </form>
+
+                        <form th:if="${user.role != 'ADMIN' and user.active == true}"
+                              th:action="@{/admin/toggle-user/{id}(id=${user.id})}"
+                              method="post"
+                              onsubmit="return confirm('Deactivate this account?');">
+
+                            <button class="btn deactivate-btn" type="submit">
+                                Deactivate
+                            </button>
+                        </form>
+
+                        <span th:if="${user.role == 'ADMIN'}"
+                              class="admin-label">Admin Account</span>
+
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(allUsers)}">
+                    <td colspan="7" class="empty">No registered users found.</td>
+                </tr>
+
+                </tbody>
+            </table>
+
+            <p id="noResults" class="empty" hidden>No matching users found.</p>
+        </div>
+
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- 3. STUDENT MANAGEMENT -->
+    <section id="studentsSection" class="page-section">
+
+        <div class="section-heading">
+            <h2>Student Management</h2>
+            <p class="muted">Registered student accounts and their account status.</p>
+        </div>
+
+        <div class="toolbar">
+            <input id="studentSearch"
+                   type="text"
+                   placeholder="Search students by name or email...">
+        </div>
+
+        <div class="panel table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Student Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Account Status</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="student : ${students}"
+                    class="studentRow"
+                    th:attr="data-search=${student.name + ' ' + student.email}">
+
+                    <td th:text="${student.id}"></td>
+                    <td th:text="${student.name}"></td>
+                    <td th:text="${student.email}"></td>
+                    <td th:text="${student.phone}"></td>
+
+                    <td>
+                        <span th:if="${student.active == true}"
+                              class="status active-status">ACTIVE</span>
+
+                        <span th:unless="${student.active == true}"
+                              class="status inactive-status">INACTIVE</span>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(students)}">
+                    <td colspan="5" class="empty">No students registered.</td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- 4. RECRUITER MANAGEMENT -->
+    <section id="recruitersSection" class="page-section">
+
+        <div class="section-heading">
+            <h2>Recruiter Management</h2>
+            <p class="muted">Registered recruiter accounts and their account status.</p>
+        </div>
+
+        <div class="toolbar">
+            <input id="recruiterSearch"
+                   type="text"
+                   placeholder="Search recruiters by name or email...">
+        </div>
+
+        <div class="panel table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Recruiter Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Account Status</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="recruiter : ${recruiters}"
+                    class="recruiterRow"
+                    th:attr="data-search=${recruiter.name + ' ' + recruiter.email}">
+
+                    <td th:text="${recruiter.id}"></td>
+                    <td th:text="${recruiter.name}"></td>
+                    <td th:text="${recruiter.email}"></td>
+                    <td th:text="${recruiter.phone}"></td>
+
+                    <td>
+                        <span th:if="${recruiter.active == true}"
+                              class="status active-status">ACTIVE</span>
+
+                        <span th:unless="${recruiter.active == true}"
+                              class="status inactive-status">INACTIVE</span>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(recruiters)}">
+                    <td colspan="5" class="empty">No recruiters registered.</td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- 5. INTERNSHIP MANAGEMENT -->
+    <section id="internshipsSection" class="page-section">
+
+        <div class="section-heading">
+            <h2>Internship Management</h2>
+            <p class="muted">View all internship opportunities posted by recruiters.</p>
+        </div>
+
+        <div class="toolbar">
+            <input id="internshipSearch"
+                   type="text"
+                   placeholder="Search by title, company, skills or location...">
+        </div>
+
+        <div class="panel table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Company</th>
+                    <th>Internship Title</th>
+                    <th>Recruiter</th>
+                    <th>Required Skills</th>
+                    <th>Location</th>
+                    <th>Deadline</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="internship : ${allInternships}"
+                    class="internshipRow"
+                    th:attr="data-search=${internship.title + ' ' + internship.companyName + ' ' + internship.requiredSkills + ' ' + internship.location}">
+
+                    <td th:text="${internship.id}"></td>
+                    <td th:text="${internship.companyName}"></td>
+
+                    <td>
+                        <strong th:text="${internship.title}"></strong>
+                        <div class="description muted"
+                             th:text="${internship.description}"></div>
+                    </td>
+
+                    <td th:text="${internship.recruiter != null ? internship.recruiter.name : 'Not assigned'}"></td>
+                    <td th:text="${internship.requiredSkills}"></td>
+                    <td th:text="${internship.location}"></td>
+                    <td th:text="${internship.applicationDeadline}"></td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(allInternships)}">
+                    <td colspan="7" class="empty">No internships have been posted yet.</td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- 6. APPLICATION MANAGEMENT -->
+    <section id="applicationsSection" class="page-section">
+
+        <div class="section-heading">
+            <h2>Application Management</h2>
+            <p class="muted">
+                Monitor student applications and their current status.
+            </p>
+        </div>
+
+        <div class="toolbar">
+            <input
+                type="text"
+                id="applicationSearch"
+                placeholder="Search student, email, company or internship...">
+        </div>
+
+        <div class="count">
+            Total applications:
+            <strong th:text="${totalApplications}">0</strong>
+        </div>
+
+        <div class="panel table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Application ID</th>
+                    <th>Student</th>
+                    <th>Student Email</th>
+                    <th>Internship</th>
+                    <th>Company</th>
+                    <th>Recruiter</th>
+                    <th>Applied At</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+
+                <tbody id="applicationTableBody">
+
+                <!-- APPLICATION RECORDS -->
+                <tr th:each="app : ${allApplications}"
+                    class="applicationRow">
+
+                    <td th:text="${app.id}">1</td>
+
+                    <td th:text="${app.student.name}">Student Name</td>
+
+                    <td th:text="${app.student.email}">student@email.com</td>
+
+                    <td th:text="${app.internship.title}">Internship Title</td>
+
+                    <td th:text="${app.internship.companyName}">Company Name</td>
+
+                    <td th:text="${app.internship.recruiter != null ? app.internship.recruiter.name : 'Not assigned'}">
+                        Recruiter Name
+                    </td>
+
+                    <td th:text="${app.appliedAt != null ? #temporals.format(app.appliedAt, 'dd-MM-yyyy HH:mm') : 'N/A'}">
+                        Applied Date
+                    </td>
+
+                    <td>
+                        <span th:if="${app.status == 'PENDING'}"
+                              class="status pending-status"
+                              th:text="${app.status}">PENDING</span>
+
+                        <span th:if="${app.status == 'ACCEPTED'}"
+                              class="status accepted-status"
+                              th:text="${app.status}">ACCEPTED</span>
+
+                        <span th:if="${app.status == 'REJECTED'}"
+                              class="status rejected-status"
+                              th:text="${app.status}">REJECTED</span>
+
+                        <span th:if="${app.status != 'PENDING' and app.status != 'ACCEPTED' and app.status != 'REJECTED'}"
+                              th:text="${app.status}">STATUS</span>
+                    </td>
+
+                </tr>
+
+                <!-- EMPTY APPLICATION MESSAGE -->
+                <tr th:if="${#lists.isEmpty(allApplications)}">
+                    <td colspan="8" class="empty">
+                        No applications received yet.
+                    </td>
+                </tr>
+
+                <!-- SEARCH EMPTY MESSAGE -->
+                <tr id="noApplicationSearchResults" style="display:none;">
+                    <td colspan="8" class="empty">
+                        No matching applications found.
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <hr class="section-divider">
+
+    <!-- 7. REPORTS -->
+    <section id="reportsSection" class="page-section">
+
+        <div class="section-heading">
+            <h2>Reports</h2>
+            <p class="muted">
+                Download Excel reports for Academia Connect.
+            </p>
+        </div>
+
+        <div class="report-grid">
+
+            <div class="report-card">
+                <div class="report-icon">🎓</div>
+                <h3>Students Report</h3>
+                <p>Download registered student details.</p>
+                <a th:href="@{/admin/export/students}"
+                   class="download-btn">Download Excel</a>
+            </div>
+
+            <div class="report-card">
+                <div class="report-icon">🏢</div>
+                <h3>Recruiters Report</h3>
+                <p>Download registered recruiter details.</p>
+                <a th:href="@{/admin/export/recruiters}"
+                   class="download-btn">Download Excel</a>
+            </div>
+
+            <div class="report-card">
+                <div class="report-icon">💼</div>
+                <h3>Internships Report</h3>
+                <p>Download all internship opportunities.</p>
+                <a th:href="@{/admin/export/internships}"
+                   class="download-btn">Download Excel</a>
+            </div>
+
+            <div class="report-card">
+                <div class="report-icon">📋</div>
+                <h3>Applications Report</h3>
+                <p>Download student application details.</p>
+                <a th:href="@{/admin/export/applications}"
+                   class="download-btn">Download Excel</a>
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // APPLICATION STATISTICS BARS
+
+    const pendingBar = document.getElementById("pendingBar");
+    const acceptedBar = document.getElementById("acceptedBar");
+    const rejectedBar = document.getElementById("rejectedBar");
+
+    if (pendingBar && acceptedBar && rejectedBar) {
+
+        const pending = Number(pendingBar.dataset.value) || 0;
+        const accepted = Number(acceptedBar.dataset.value) || 0;
+        const rejected = Number(rejectedBar.dataset.value) || 0;
+
+        const total = pending + accepted + rejected;
+
+        [pendingBar, acceptedBar, rejectedBar].forEach(function (bar) {
+
+            const value = Number(bar.dataset.value) || 0;
+
+            bar.style.width =
+                total === 0 ? "0%" : (value / total * 100) + "%";
+        });
+    }
+
+    // USER SEARCH AND ROLE FILTER
+
+    function filterUsers() {
+
+        const search = document.getElementById("userSearch");
+        const roleFilter = document.getElementById("roleFilter");
+
+        if (!search || !roleFilter) return;
+
+        const query = search.value.trim().toLowerCase();
+        const role = roleFilter.value;
+
+        const rows = document.querySelectorAll(".user-row");
+        let visible = 0;
+
+        rows.forEach(function (row) {
+
+            const name = (row.dataset.name || "").toLowerCase();
+            const email = (row.dataset.email || "").toLowerCase();
+            const rowRole = (row.dataset.role || "").toUpperCase();
+
+            const show =
+                (name.includes(query) || email.includes(query)) &&
+                (role === "ALL" || rowRole === role);
+
+            row.style.display = show ? "" : "none";
+
+            if (show) visible++;
+        });
+
+        const count = document.getElementById("resultCount");
+
+        if (count) {
+            count.textContent = "Showing " + visible + " user(s)";
+        }
+
+        const noResults = document.getElementById("noResults");
+
+        if (noResults) {
+            noResults.hidden = !(rows.length > 0 && visible === 0);
+        }
+    }
+
+    const userSearch = document.getElementById("userSearch");
+    const roleFilter = document.getElementById("roleFilter");
+
+    if (userSearch) {
+        userSearch.addEventListener("input", filterUsers);
+    }
+
+    if (roleFilter) {
+        roleFilter.addEventListener("change", filterUsers);
+    }
+
+    filterUsers();
+
+    // REUSABLE TABLE SEARCH
+
+    function bindTableSearch(inputId, rowSelector, noResultsId) {
+
+        const input = document.getElementById(inputId);
+
+        if (!input) return;
+
+        input.addEventListener("input", function () {
+
+            const query = input.value.trim().toLowerCase();
+
+            const rows = document.querySelectorAll(rowSelector);
+
+            let visibleCount = 0;
+
+            rows.forEach(function (row) {
+
+                const value = (row.innerText || "").toLowerCase();
+
+                const show = value.includes(query);
+
+                row.style.display = show ? "" : "none";
+
+                if (show) {
+                    visibleCount++;
+                }
+            });
+
+            if (noResultsId) {
+
+                const noResults = document.getElementById(noResultsId);
+
+                if (noResults) {
+                    noResults.style.display =
+                        rows.length > 0 && visibleCount === 0 ? "" : "none";
+                }
+            }
+        });
+    }
+
+    bindTableSearch("studentSearch", ".studentRow", null);
+    bindTableSearch("recruiterSearch", ".recruiterRow", null);
+    bindTableSearch("internshipSearch", ".internshipRow", null);
+
+    bindTableSearch(
+        "applicationSearch",
+        ".applicationRow",
+        "noApplicationSearchResults"
+    );
+
+});
+</script>
+
+</body>
+</html>
