@@ -90,6 +90,22 @@
             font-weight: bold;
         }
 
+        .admin-setup {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        .admin-setup a {
+            color: #777;
+            text-decoration: none;
+        }
+
+        .admin-setup a:hover {
+            color: #2456a6;
+            text-decoration: underline;
+        }
+
         .error {
             color: red;
             text-align: center;
@@ -151,6 +167,11 @@
         <p class="register">
             Don't have an account?
             <a th:href="@{/register}">Register</a>
+        </p>
+
+        <!-- First Admin Setup Link -->
+        <p class="admin-setup">
+            <a th:href="@{/admin/setup}">Initial Administrator Setup</a>
         </p>
 
     </div>
