@@ -28,11 +28,14 @@ public class AdminSetupController {
 
     // Display the first-admin setup page only if no admin exists.
     @GetMapping("/admin/setup")
-    public String showAdminSetup() {
+    public String showAdminSetup(Model model) {
 
         if (userRepository.countByRole("ADMIN") > 0) {
             return "redirect:/login";
         }
+
+        // FIX: Add the user object required by Thymeleaf.
+        model.addAttribute("user", new User());
 
         return "admin-setup";
     }
@@ -44,14 +47,11 @@ public class AdminSetupController {
             RedirectAttributes redirectAttributes,
             Model model) {
 
-        // Prevent another admin from being created after setup.
         if (userRepository.countByRole("ADMIN") > 0) {
             return "redirect:/login";
         }
 
         try {
-            // Create a fresh User object instead of saving
-            // all fields submitted by the browser.
             User admin = new User();
 
             admin.setName(formUser.getName());
@@ -59,10 +59,8 @@ public class AdminSetupController {
             admin.setPassword(formUser.getPassword());
             admin.setPhone(formUser.getPhone());
 
-            // The role is always ADMIN.
             admin.setRole("ADMIN");
 
-            // Create the admin using the existing service.
             userService.createAdmin(admin);
 
             redirectAttributes.addFlashAttribute(
