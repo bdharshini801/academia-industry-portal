@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -257,7 +258,6 @@
                 <label>Application Deadline</label>
                 <input type="date"
                        name="applicationDeadline"
-                       th:attr="min=${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}"
                        required>
             </div>
 
