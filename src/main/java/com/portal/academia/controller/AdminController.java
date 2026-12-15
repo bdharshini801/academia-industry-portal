@@ -11,6 +11,7 @@ import com.portal.academia.repository.InternshipRepository;
 import com.portal.academia.repository.InternshipApplicationRepository;
 
 import com.portal.academia.service.AdminExcelExportService;
+import com.portal.academia.service.UserService;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -19,6 +20,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import org.springframework.http.HttpHeaders;
@@ -40,6 +42,7 @@ public class AdminController {
     private final InternshipRepository internshipRepository;
     private final InternshipApplicationRepository applicationRepository;
     private final AdminExcelExportService excelExportService;
+    private final UserService userService;
 
     public AdminController(
             UserRepository userRepository,
@@ -47,7 +50,8 @@ public class AdminController {
             StudentSkillRepository studentSkillRepository,
             InternshipRepository internshipRepository,
             InternshipApplicationRepository applicationRepository,
-            AdminExcelExportService excelExportService) {
+            AdminExcelExportService excelExportService,
+            UserService userService) {
 
         this.userRepository = userRepository;
         this.studentProfileRepository = studentProfileRepository;
@@ -55,6 +59,7 @@ public class AdminController {
         this.internshipRepository = internshipRepository;
         this.applicationRepository = applicationRepository;
         this.excelExportService = excelExportService;
+        this.userService = userService;
     }
 
     // ==========================================
@@ -74,10 +79,6 @@ public class AdminController {
 
         model.addAttribute("adminName", admin.getName());
 
-        // ======================================
-        // LOAD ALL USERS
-        // ======================================
-
         List<User> allUsers = userRepository.findAll(
                 Sort.by(Sort.Direction.ASC, "id")
         );
@@ -94,9 +95,7 @@ public class AdminController {
         model.addAttribute("students", students);
         model.addAttribute("recruiters", recruiters);
 
-        // ======================================
         // USER STATISTICS
-        // ======================================
 
         model.addAttribute("totalUsers", allUsers.size());
         model.addAttribute("totalStudents", students.size());
@@ -113,9 +112,7 @@ public class AdminController {
         model.addAttribute("activeUsers", activeUsers);
         model.addAttribute("inactiveUsers", inactiveUsers);
 
-        // ======================================
         // INTERNSHIP LIST AND STATISTICS
-        // ======================================
 
         var allInternships =
                 internshipRepository.findAllByOrderByIdDesc();
@@ -123,12 +120,8 @@ public class AdminController {
         model.addAttribute("allInternships", allInternships);
         model.addAttribute("totalInternships", allInternships.size());
 
-        // ======================================
         // APPLICATION LIST AND STATISTICS
-        // ======================================
 
-        // Fetch applications together with student,
-        // internship and recruiter details.
         List<InternshipApplication> allApplications =
                 applicationRepository.findAllWithDetails();
 
@@ -223,6 +216,42 @@ public class AdminController {
             redirectAttributes.addFlashAttribute(
                     "success",
                     user.getName() + "'s account has been deactivated!"
+            );
+        }
+
+        return "redirect:/admin/dashboard";
+    }
+
+    // ==========================================
+    // RESET RECRUITER PASSWORD - ADMIN ONLY
+    // ==========================================
+
+    @PostMapping("/admin/reset-recruiter-password/{id}")
+    public String resetRecruiterPassword(
+            @PathVariable Long id,
+            @RequestParam String newPassword,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        User admin = getAuthorizedAdmin(session);
+
+        if (admin == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            userService.resetRecruiterPassword(id, newPassword);
+
+            redirectAttributes.addFlashAttribute(
+                    "success",
+                    "Recruiter password has been reset successfully!"
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    e.getMessage()
             );
         }
 

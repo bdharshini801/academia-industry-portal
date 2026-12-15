@@ -43,7 +43,6 @@ public class UserService {
                     "Email already registered!");
         }
 
-        // Create a fresh entity to avoid saving an externally supplied ID.
         User newUser = new User();
 
         newUser.setName(user.getName().trim());
@@ -91,6 +90,39 @@ public class UserService {
         admin.setActive(true);
 
         return userRepository.save(admin);
+    }
+
+    // Reset password for an existing Recruiter account.
+    @Transactional
+    public void resetRecruiterPassword(
+            Long recruiterId,
+            String newPassword) {
+
+        if (newPassword == null || newPassword.length() < 8) {
+            throw new IllegalArgumentException(
+                    "Password must contain at least 8 characters.");
+        }
+
+        int passwordBytes = newPassword
+                .getBytes(StandardCharsets.UTF_8).length;
+
+        if (passwordBytes > 72) {
+            throw new IllegalArgumentException(
+                    "Password must not exceed 72 bytes.");
+        }
+
+        User recruiter = userRepository.findById(recruiterId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Recruiter account not found."));
+
+        if (!"RECRUITER".equalsIgnoreCase(recruiter.getRole())) {
+            throw new IllegalArgumentException(
+                    "Password reset is allowed only for recruiter accounts.");
+        }
+
+        recruiter.setPassword(passwordEncoder.encode(newPassword));
+
+        userRepository.save(recruiter);
     }
 
     // Common registration validation
